@@ -1,0 +1,57 @@
+name: smoke test
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  run:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.11", "3.12"]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: 语法检查
+        run: python -m compileall -q scripts
+
+      - name: 建库（验证 data.json 可解析）
+        run: python scripts/build_db.py
+
+      - name: 回归测试（真实数据）
+        run: python -m unittest discover -s tests -v
+
+      - name: 全局画像
+        run: python scripts/doubao.py stats
+
+      - name: 搜索
+        run: python scripts/doubao.py search "高筋粉"
+
+      - name: 一句话出报告（自动匹配类目 + 自动结论）
+        run: |
+          python scripts/doubao.py report --product "高筋粉" --out /tmp/one-shot.html
+          test -s /tmp/one-shot.html
+          grep -q "核心结论" /tmp/one-shot.html
+
+      - name: 生成报告
+        run: |
+          python scripts/doubao.py report \
+            --cat 1000009871 \
+            --product "高筋面包粉1kg" \
+            --focus "高筋" \
+            --insight examples/insight-flour.md \
+            --out /tmp/report.html
+          test -s /tmp/report.html
+          echo "报告大小: $(du -h /tmp/report.html | cut -f1)"
+
+      - name: 横向对比
+        run: python scripts/doubao.py compare --cat 1000003515 --vs 1000003513

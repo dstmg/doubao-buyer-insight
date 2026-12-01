@@ -1,0 +1,29 @@
+# ── 数据文件 ──
+# 看板 HTML 体积大、且 data.json 已是从它抽出的完整数据，故原件不入库
+data/raw/*.html
+# SQLite 是生成物（首次运行会自动重建），二进制不适合进版本库
+data/doubao.db
+data/doubao.db-journal
+data/doubao.db-wal
+
+# 保留 raw 目录本身
+!data/raw/.gitkeep
+
+# ── 生成的报告 ──
+out/
+report.html
+*.report.html
+
+# ── Python ──
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# ── 编辑器 / 系统 ──
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
